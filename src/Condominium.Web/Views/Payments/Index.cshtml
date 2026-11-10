@@ -1,7 +1,7 @@
 @model IReadOnlyList<PaymentViewModel>
 @{ ViewData["Title"] = "Плащания"; }
 <h1>Плащания</h1>
-<p>Преглед на примерните постъпления. Въвеждането и автоматичното разпределение предстоят.</p>
+<p>Преглед на примерните постъпления.</p>
 <div class="table-wrap"><table>
 <thead><tr><th>Сграда</th><th>Апартамент</th><th>Дата UTC</th><th>Сума</th><th>Основание</th></tr></thead>
 <tbody>@foreach (var row in Model) {

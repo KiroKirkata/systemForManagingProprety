@@ -1,7 +1,7 @@
 @model IReadOnlyList<VotingViewModel>
 @{ ViewData["Title"] = "Гласувания"; }
 <h1>Гласувания</h1>
-<p>Преглед на примерни записи. Подаването на вот и изчисляването на резултат предстоят.</p>
+<p>Преглед на примерните гласувания.</p>
 <div class="table-wrap"><table>
 <thead><tr><th>Сграда</th><th>Тема</th><th>Срок UTC</th><th>Правила</th></tr></thead>
 <tbody>@foreach (var row in Model) {
