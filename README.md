@@ -2,11 +2,10 @@
 
 Дипломен проект на Кирил Димитров Ламбовски, 12В клас.
 
-- [Обща концепция](docs/01-concept.md)
-- [Проучване на сходни системи](docs/02-research.md)
-- [Увод на документацията](docs/03-introduction.md)
+- [Документация (Word)](docs/Dokumentatsiya.docx) — увод, концепция, проучване на сходни системи, архитектура, база данни, сигурност и стартиране.
 - Скелет на решението: `Condominium.sln`, със слоеве Web, Services, Data и Models.
 - База данни: MS SQL Server, EF Core Code First, начална миграция и примерни данни.
+- Всяка същност, изброен тип и модел за изглед е в отделен файл (`Condominium.Data/Entities`, `Condominium.Data/Enums`, `Condominium.Models`).
 
 Хранилището е [публично](https://github.com/KiroKirkata/systemForManagingProprety) и достъпно за консултанта и рецензента. Основният клон е `main`.
 
