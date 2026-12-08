@@ -13,6 +13,7 @@ public static class DemoSeeder
             if (!await roles.RoleExistsAsync(role)) Ensure(await roles.CreateAsync(new IdentityRole(role)));
 
         var resident = await User("resident@demo.invalid", "Демо живущ", Roles.Resident);
+        var neighbour = await User("resident2@demo.invalid", "Демо съсед", Roles.Resident);
         var manager = await User("manager@demo.invalid", "Демо домоуправител", Roles.Manager);
         await User("admin@demo.invalid", "Демо администратор", Roles.Administrator);
 
@@ -31,13 +32,14 @@ public static class DemoSeeder
         db.Funds.AddRange(maintenance, repair);
         await db.SaveChangesAsync();
         db.Residents.Add(new Resident { ApartmentId = a1.Id, UserId = resident.Id, Kind = OccupancyKind.Owner, IsApproved = true });
+        db.Residents.Add(new Resident { ApartmentId = a2.Id, UserId = neighbour.Id, Kind = OccupancyKind.Owner, IsApproved = true });
         db.BuildingManagers.Add(new BuildingManager { BuildingId = building.Id, UserId = manager.Id });
         var tariff = new Tariff { BuildingId = building.Id, FundId = maintenance.Id, Name = "Поддръжка на апартамент",
             Method = TariffMethod.PerApartment, Rate = 20m, EffectiveFrom = new DateOnly(2026, 9, 1) };
         db.Tariffs.AddRange(tariff,
-            new Tariff { BuildingId = building.Id, FundId = maintenance.Id, Name = "Пример на лице — неактивен",
+            new Tariff { BuildingId = building.Id, FundId = maintenance.Id, Name = "Такса на живущ (от 2027 г.)",
                 Method = TariffMethod.PerResident, Rate = 5m, EffectiveFrom = new DateOnly(2027, 1, 1) },
-            new Tariff { BuildingId = building.Id, FundId = repair.Id, Name = "Ремонт на процент — неактивен",
+            new Tariff { BuildingId = building.Id, FundId = repair.Id, Name = "Ремонт по идеални части (от 2027 г.)",
                 Method = TariffMethod.PerIdealShare, Rate = 1m, EffectiveFrom = new DateOnly(2027, 1, 1) });
         await db.SaveChangesAsync();
         // Fixed sample facts, NOT an implementation of monthly billing.
@@ -46,7 +48,7 @@ public static class DemoSeeder
                 db.MonthlyFees.Add(new MonthlyFee { BuildingId = building.Id, ApartmentId = apartment.Id,
                     TariffId = tariff.Id, Period = new DateOnly(2026, month, 1), DueDate = new DateOnly(2026, month, 20), Amount = 20m });
         var payment = new Payment { ApartmentId = a1.Id, Amount = 15m,
-            PaidAt = new DateTimeOffset(2026, 9, 10, 9, 0, 0, TimeSpan.Zero), Reference = "DEMO-001" };
+            PaidAt = new DateTimeOffset(2026, 9, 10, 9, 0, 0, TimeSpan.Zero), Reference = "DEMO-001", RecordedById = manager.Id };
         db.Payments.Add(payment);
         db.Issues.Add(new Issue { ApartmentId = a1.Id, SubmittedById = resident.Id,
             Title = "Осветление на входа", Description = "Примерен сигнал за неработеща лампа.", Status = IssueStatus.New,
@@ -54,7 +56,17 @@ public static class DemoSeeder
         db.Votings.Add(new Voting { BuildingId = building.Id, Title = "Учебна анкета за озеленяване",
             RuleDescription = "Демонстрационна анкета. Параметрите не са правно правило за общо събрание.",
             OpensAt = new DateTimeOffset(2026, 11, 1, 0, 0, 0, TimeSpan.Zero),
-            ClosesAt = new DateTimeOffset(2026, 11, 16, 18, 0, 0, TimeSpan.Zero), QuorumPercent = 50m, MajorityPercent = 50m });
+            ClosesAt = new DateTimeOffset(2026, 11, 16, 18, 0, 0, TimeSpan.Zero), QuorumPercent = 50m, MajorityPercent = 50m,
+            WeightMethod = VoteWeightMethod.IdealShare, CreatedById = manager.Id });
+        // An open voting relative to the moment of seeding, so the demo always has something to vote on.
+        var now = DateTimeOffset.UtcNow;
+        db.Votings.Add(new Voting { BuildingId = building.Id, Title = "Смяна на входната врата",
+            RuleDescription = "Решението се приема при кворум над 67% от идеалните части и мнозинство над 50% от представените.",
+            OpensAt = now.AddMinutes(-1), ClosesAt = now.AddDays(14), QuorumPercent = 67m, MajorityPercent = 50m,
+            WeightMethod = VoteWeightMethod.IdealShare, CreatedById = manager.Id });
+        db.Expenses.AddRange(
+            new Expense { FundId = maintenance.Id, Amount = 18.40m, Date = new DateOnly(2026, 10, 5), Category = "Електричество", Description = "Осветление на общите части" },
+            new Expense { FundId = maintenance.Id, Amount = 12m, Date = new DateOnly(2026, 11, 3), Category = "Почистване", Description = "Почистване на стълбището" });
         db.Notifications.Add(new Notification { UserId = resident.Id, Message = "Демонстрационните данни са заредени.",
             CreatedAt = new DateTimeOffset(2026, 11, 1, 9, 0, 0, TimeSpan.Zero) });
         await db.SaveChangesAsync();
