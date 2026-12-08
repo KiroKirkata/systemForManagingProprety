@@ -10,4 +10,6 @@ public class Payment
     public decimal Amount { get; set; }
     public DateTimeOffset PaidAt { get; set; }
     [MaxLength(100)] public string Reference { get; set; } = "";
+    public string? RecordedById { get; set; }
+    public ICollection<PaymentAllocation> Allocations { get; set; } = new List<PaymentAllocation>();
 }

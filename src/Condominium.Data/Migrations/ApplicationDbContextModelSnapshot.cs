@@ -186,6 +186,11 @@ namespace Condominium.Data.Migrations
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<string>("Category")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
                     b.Property<DateOnly>("Date")
                         .HasColumnType("date");
 
@@ -307,12 +312,12 @@ namespace Condominium.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("ApartmentId", "Period")
-                        .IsUnique();
-
                     b.HasIndex("BuildingId", "ApartmentId");
 
                     b.HasIndex("BuildingId", "TariffId");
+
+                    b.HasIndex("ApartmentId", "TariffId", "Period")
+                        .IsUnique();
 
                     b.ToTable("MonthlyFees", t =>
                         {
@@ -337,6 +342,10 @@ namespace Condominium.Data.Migrations
 
                     b.Property<bool>("IsRead")
                         .HasColumnType("bit");
+
+                    b.Property<string>("Link")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
 
                     b.Property<string>("Message")
                         .IsRequired()
@@ -372,12 +381,17 @@ namespace Condominium.Data.Migrations
                     b.Property<DateTimeOffset>("PaidAt")
                         .HasColumnType("datetimeoffset");
 
+                    b.Property<string>("RecordedById")
+                        .HasColumnType("nvarchar(450)");
+
                     b.Property<string>("Reference")
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("RecordedById");
 
                     b.ToTable("Payments", t =>
                         {
@@ -537,6 +551,9 @@ namespace Condominium.Data.Migrations
                     b.Property<DateTimeOffset>("ClosesAt")
                         .HasColumnType("datetimeoffset");
 
+                    b.Property<string>("CreatedById")
+                        .HasColumnType("nvarchar(450)");
+
                     b.Property<bool>("IsClosed")
                         .HasColumnType("bit");
 
@@ -551,6 +568,10 @@ namespace Condominium.Data.Migrations
                         .HasPrecision(9, 6)
                         .HasColumnType("decimal(9,6)");
 
+                    b.Property<string>("ResultSummary")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
                     b.Property<string>("RuleDescription")
                         .IsRequired()
                         .HasMaxLength(1000)
@@ -561,13 +582,20 @@ namespace Condominium.Data.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
 
+                    b.Property<int>("WeightMethod")
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
+
+                    b.HasIndex("CreatedById");
 
                     b.ToTable("Votings", t =>
                         {
                             t.HasCheckConstraint("CK_Voting_Dates", "[ClosesAt] > [OpensAt]");
 
                             t.HasCheckConstraint("CK_Voting_Thresholds", "[QuorumPercent] BETWEEN 0 AND 100 AND [MajorityPercent] BETWEEN 0 AND 100");
+
+                            t.HasCheckConstraint("CK_Voting_WeightMethod", "[WeightMethod] IN (1,2)");
                         });
                 });
 
@@ -819,20 +847,25 @@ namespace Condominium.Data.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("Condominium.Data.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("RecordedById")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.Navigation("Apartment");
                 });
 
             modelBuilder.Entity("Condominium.Data.PaymentAllocation", b =>
                 {
                     b.HasOne("Condominium.Data.MonthlyFee", "MonthlyFee")
-                        .WithMany()
+                        .WithMany("Allocations")
                         .HasForeignKey("ApartmentId", "MonthlyFeeId")
                         .HasPrincipalKey("ApartmentId", "Id")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("Condominium.Data.Payment", "Payment")
-                        .WithMany()
+                        .WithMany("Allocations")
                         .HasForeignKey("ApartmentId", "PaymentId")
                         .HasPrincipalKey("ApartmentId", "Id")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -911,6 +944,11 @@ namespace Condominium.Data.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("Condominium.Data.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedById")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.Navigation("Building");
                 });
 
@@ -968,6 +1006,16 @@ namespace Condominium.Data.Migrations
             modelBuilder.Entity("Condominium.Data.Apartment", b =>
                 {
                     b.Navigation("Residents");
+                });
+
+            modelBuilder.Entity("Condominium.Data.MonthlyFee", b =>
+                {
+                    b.Navigation("Allocations");
+                });
+
+            modelBuilder.Entity("Condominium.Data.Payment", b =>
+                {
+                    b.Navigation("Allocations");
                 });
 #pragma warning restore 612, 618
         }

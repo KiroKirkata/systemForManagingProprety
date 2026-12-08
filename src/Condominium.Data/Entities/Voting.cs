@@ -14,4 +14,8 @@ public class Voting
     public bool IsClosed { get; set; }
     public decimal QuorumPercent { get; set; }
     public decimal MajorityPercent { get; set; }
+    public VoteWeightMethod WeightMethod { get; set; } = VoteWeightMethod.IdealShare;
+    // Filled once, when the voting is closed after its deadline.
+    [MaxLength(500)] public string? ResultSummary { get; set; }
+    public string? CreatedById { get; set; }
 }

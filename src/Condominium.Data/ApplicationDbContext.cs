@@ -66,7 +66,8 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
                 .HasPrincipalKey(x => new { x.BuildingId, x.Id });
             e.HasOne(x => x.Tariff).WithMany().HasForeignKey(x => new { x.BuildingId, x.TariffId })
                 .HasPrincipalKey(x => new { x.BuildingId, x.Id });
-            e.HasIndex(x => new { x.ApartmentId, x.Period }).IsUnique();
+            // Protection against charging the same tariff twice for the same apartment and month.
+            e.HasIndex(x => new { x.ApartmentId, x.TariffId, x.Period }).IsUnique();
             e.ToTable(t =>
             {
                 t.HasCheckConstraint("CK_MonthlyFee_Amount", "[Amount] > 0");
@@ -82,13 +83,15 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
         b.Entity<PaymentAllocation>(e =>
         {
             e.HasKey(x => new { x.PaymentId, x.MonthlyFeeId });
-            e.HasOne(x => x.Payment).WithMany().HasForeignKey(x => new { x.ApartmentId, x.PaymentId })
+            e.HasOne(x => x.Payment).WithMany(x => x.Allocations).HasForeignKey(x => new { x.ApartmentId, x.PaymentId })
                 .HasPrincipalKey(x => new { x.ApartmentId, x.Id });
-            e.HasOne(x => x.MonthlyFee).WithMany().HasForeignKey(x => new { x.ApartmentId, x.MonthlyFeeId })
+            e.HasOne(x => x.MonthlyFee).WithMany(x => x.Allocations).HasForeignKey(x => new { x.ApartmentId, x.MonthlyFeeId })
                 .HasPrincipalKey(x => new { x.ApartmentId, x.Id });
             e.ToTable(t => t.HasCheckConstraint("CK_Allocation_Amount", "[Amount] > 0"));
         });
         b.Entity<Expense>().ToTable(t => t.HasCheckConstraint("CK_Expense_Amount", "[Amount] > 0"));
+        b.Entity<Payment>().HasOne<ApplicationUser>().WithMany().HasForeignKey(x => x.RecordedById);
+        b.Entity<Voting>().HasOne<ApplicationUser>().WithMany().HasForeignKey(x => x.CreatedById);
         b.Entity<Issue>().ToTable(t => t.HasCheckConstraint("CK_Issue_Status", "[Status] IN (1,2,3)"));
         b.Entity<Voting>(e =>
         {
@@ -99,6 +102,7 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
             {
                 t.HasCheckConstraint("CK_Voting_Dates", "[ClosesAt] > [OpensAt]");
                 t.HasCheckConstraint("CK_Voting_Thresholds", "[QuorumPercent] BETWEEN 0 AND 100 AND [MajorityPercent] BETWEEN 0 AND 100");
+                t.HasCheckConstraint("CK_Voting_WeightMethod", "[WeightMethod] IN (1,2)");
             });
         });
         b.Entity<Vote>(e =>
