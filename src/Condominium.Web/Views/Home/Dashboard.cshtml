@@ -1,0 +1,51 @@
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "Табло";
+    var max = Model.CashThisYear.Select(m => Math.Max(m.Income, m.Expenses)).DefaultIfEmpty(0).Max();
+    string[] months = ["Яну", "Фев", "Мар", "Апр", "Май", "Юни", "Юли", "Авг", "Сеп", "Окт", "Ное", "Дек"];
+}
+<h1>Здравейте, @Model.DisplayName</h1>
+<div class="cards">
+    <div class="card"><span>Салдо</span><strong class="@(Model.TotalBalance > 0 ? "debt" : "credit")">@Model.TotalBalance.ToString("F2")</strong><small>@(Model.TotalBalance > 0 ? "задължение" : Model.TotalBalance < 0 ? "кредит" : "няма задължения")</small></div>
+    <div class="card"><span>Просрочени</span><strong class="@(Model.TotalOverdue > 0 ? "debt" : "")">@Model.TotalOverdue.ToString("F2")</strong><small>след падежа</small></div>
+    <div class="card"><span>Отворени сигнали</span><strong>@Model.OpenIssues</strong><a asp-controller="Issues" asp-action="Index">преглед</a></div>
+    <div class="card"><span>Активни гласувания</span><strong>@Model.ActiveVotings</strong><a asp-controller="Votings" asp-action="Index">преглед</a></div>
+    <div class="card"><span>Непрочетени известия</span><strong>@Model.UnreadNotifications</strong><a asp-controller="Notifications" asp-action="Index">преглед</a></div>
+    @if (Model.PendingLinks > 0)
+    {
+        <div class="card"><span>Чакащи заявки за връзка</span><strong>@Model.PendingLinks</strong><a asp-controller="Apartments" asp-action="Links">одобри</a></div>
+    }
+</div>
+
+<h2>Апартаменти</h2>
+@if (Model.Apartments.Count == 0)
+{
+    <p>Все още нямате одобрен апартамент. <a asp-controller="Apartments" asp-action="RequestLink">Заявете връзка с апартамент</a>.</p>
+}
+else
+{
+    <div class="table-wrap"><table>
+    <thead><tr><th>Сграда</th><th>Ап.</th><th class="num">Начислено</th><th class="num">Платено</th><th class="num">Салдо</th><th class="num">Просрочено</th></tr></thead>
+    <tbody>@foreach (var a in Model.Apartments.Take(20)) {
+    <tr><td>@a.Building</td><td><a asp-controller="Apartments" asp-action="Details" asp-route-id="@a.Id">@a.Number</a></td>
+    <td class="num">@a.Charged.ToString("F2")</td><td class="num">@a.Paid.ToString("F2")</td>
+    <td class="num @(a.Balance > 0 ? "debt" : "credit")">@a.Balance.ToString("F2") @a.Currency</td><td class="num">@a.Overdue.ToString("F2")</td></tr>
+    }</tbody></table></div>
+}
+
+@if (Model.CashThisYear.Count > 0)
+{
+    <h2>Приходи и разходи през годината</h2>
+    <div class="chart" role="img" aria-label="Графика на приходите и разходите по месеци">
+        @foreach (var m in Model.CashThisYear)
+        {
+            var inc = max == 0 ? 0 : (int)(m.Income / max * 100);
+            var exp = max == 0 ? 0 : (int)(m.Expenses / max * 100);
+            <div class="chart-col" title="@months[m.Month - 1]: приходи @m.Income.ToString("F2"), разходи @m.Expenses.ToString("F2")">
+                <div class="bars"><div class="bar income" style="height:@(inc)%"></div><div class="bar expense" style="height:@(exp)%"></div></div>
+                <span>@months[m.Month - 1]</span>
+            </div>
+        }
+    </div>
+    <p class="legend"><span class="dot income"></span> приходи <span class="dot expense"></span> разходи</p>
+}

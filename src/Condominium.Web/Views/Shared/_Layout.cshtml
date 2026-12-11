@@ -1,24 +1,49 @@
+@using Condominium.Data
+@using System.Security.Claims
+@inject Condominium.Services.Notifications.INotificationService Notifications
+@{
+    var signedIn = User.Identity?.IsAuthenticated == true;
+    var isManager = User.IsInRole(Roles.Manager) || User.IsInRole(Roles.Administrator);
+    var isAdmin = User.IsInRole(Roles.Administrator);
+    var unread = 0;
+    var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+    if (signedIn && userId is not null) { unread = await Notifications.UnreadCountAsync(userId); }
+}
 <!DOCTYPE html>
 <html lang="bg">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>@ViewData["Title"] — Етажна собственост</title>
-    <link rel="stylesheet" href="~/css/site.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
 <body>
 <header>
-    <a class="brand" asp-controller="Home" asp-action="Index">Етажна собственост</a>
-    <nav aria-label="Основна навигация">
-        <a asp-controller="Apartments" asp-action="Index">Апартаменти</a>
-        <a asp-controller="Fees" asp-action="Index">Задължения</a>
-        <a asp-controller="Payments" asp-action="Index">Плащания</a>
-        <a asp-controller="Issues" asp-action="Index">Сигнали</a>
-        <a asp-controller="Votings" asp-action="Index">Гласувания</a>
-    </nav>
+    <a class="brand" asp-area="" asp-controller="Home" asp-action="Index">Етажна собственост</a>
+    @if (signedIn)
+    {
+        <nav aria-label="Основна навигация">
+            <a asp-area="" asp-controller="Apartments" asp-action="Index">Апартаменти</a>
+            <a asp-area="" asp-controller="Fees" asp-action="Index">Задължения</a>
+            <a asp-area="" asp-controller="Payments" asp-action="Index">Плащания</a>
+            <a asp-area="" asp-controller="Issues" asp-action="Index">Сигнали</a>
+            <a asp-area="" asp-controller="Votings" asp-action="Index">Гласувания</a>
+            @if (isManager)
+            {
+                <a asp-area="" asp-controller="Expenses" asp-action="Index">Разходи</a>
+                <a asp-area="" asp-controller="Reports" asp-action="Index">Отчети</a>
+            }
+            @if (isAdmin)
+            {
+                <a asp-area="Admin" asp-controller="Buildings" asp-action="Index">Админ</a>
+            }
+            <a asp-area="" asp-controller="Notifications" asp-action="Index">Известия@(unread > 0 ? $" ({unread})" : "")</a>
+        </nav>
+    }
     <partial name="_LoginPartial" />
 </header>
 <main>
+    <partial name="_Messages" />
     @RenderBody()
 </main>
 <footer>Система за управление на етажна собственост</footer>

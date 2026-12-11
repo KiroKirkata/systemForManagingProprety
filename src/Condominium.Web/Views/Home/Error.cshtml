@@ -1,3 +1,7 @@
 @{ ViewData["Title"] = "Грешка"; }
-<h1>Възникна грешка</h1>
-<p>Заявката не може да бъде изпълнена. Опитайте отново по-късно.</p>
+<section class="error-page">
+    <p class="code">500</p>
+    <h1>Възникна грешка</h1>
+    <p>Заявката не може да бъде изпълнена. Опитайте отново по-късно.</p>
+    <a class="button" asp-area="" asp-controller="Home" asp-action="Index">Към началото</a>
+</section>

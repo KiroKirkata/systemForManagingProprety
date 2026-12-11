@@ -1,0 +1,12 @@
+@model RegisterInputModel
+@{ ViewData["Title"] = "Регистрация"; }
+<h1>Регистрация на живущ</h1>
+<form asp-action="Register" method="post" class="form">
+    <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+    <div class="form-group"><label asp-for="DisplayName"></label><input asp-for="DisplayName" required maxlength="150" /><span asp-validation-for="DisplayName" class="text-danger"></span></div>
+    <div class="form-group"><label asp-for="Email"></label><input asp-for="Email" type="email" required autocomplete="username" /><span asp-validation-for="Email" class="text-danger"></span></div>
+    <div class="form-group"><label asp-for="Password"></label><input asp-for="Password" required minlength="12" autocomplete="new-password" /><span asp-validation-for="Password" class="text-danger"></span>
+        <small>Поне 12 знака, главна и малка буква, цифра и специален знак.</small></div>
+    <div class="form-group"><label asp-for="ConfirmPassword"></label><input asp-for="ConfirmPassword" required autocomplete="new-password" /><span asp-validation-for="ConfirmPassword" class="text-danger"></span></div>
+    <button type="submit">Регистрация</button>
+</form>

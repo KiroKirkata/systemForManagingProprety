@@ -1,16 +1,16 @@
-@using Microsoft.AspNetCore.Identity
-@using Condominium.Data
-@inject SignInManager<ApplicationUser> SignInManager
-@if (SignInManager.IsSignedIn(User))
+@if (User.Identity?.IsAuthenticated == true)
 {
     <div class="account">
         <span>@User.Identity?.Name</span>
-        <form asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="/" method="post">
-            <button type="submit">Изход</button>
+        <form asp-area="" asp-controller="Account" asp-action="Logout" method="post">
+            <button type="submit" class="secondary">Изход</button>
         </form>
     </div>
 }
 else
 {
-    <a asp-area="Identity" asp-page="/Account/Login">Вход</a>
+    <div class="account">
+        <a asp-area="" asp-controller="Account" asp-action="Login">Вход</a>
+        <a asp-area="" asp-controller="Account" asp-action="Register">Регистрация</a>
+    </div>
 }
