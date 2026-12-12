@@ -1,10 +1,13 @@
-@model IReadOnlyList<VotingViewModel>
+@model IReadOnlyList<VotingRow>
 @{ ViewData["Title"] = "Гласувания"; }
-<h1>Гласувания</h1>
-<p>Преглед на примерните гласувания.</p>
+<div class="page-head">
+    <h1>Гласувания</h1>
+    @if (User.IsInRole("Manager") || User.IsInRole("Administrator")) { <a class="button" asp-action="Create">Ново гласуване</a> }
+</div>
 <div class="table-wrap"><table>
-<thead><tr><th>Сграда</th><th>Тема</th><th>Срок UTC</th><th>Правила</th></tr></thead>
-<tbody>@foreach (var row in Model) {
-<tr><td>@row.Building</td><td>@row.Title</td><td>@row.ClosesAt.UtcDateTime.ToString("dd.MM.yyyy HH:mm")</td><td>@row.RuleDescription</td></tr>
+<thead><tr><th>Сграда</th><th>Тема</th><th>Начало</th><th>Срок</th><th>Състояние</th></tr></thead>
+<tbody>@foreach (var v in Model) {
+<tr><td>@v.Building</td><td><a asp-action="Details" asp-route-id="@v.Id">@v.Title</a></td><td>@LocalTime.Format(v.OpensAt)</td><td>@LocalTime.Format(v.ClosesAt)</td>
+<td><span class="badge @(v.State == "Отворено" ? "ok" : "")">@v.State</span></td></tr>
 }</tbody></table></div>
-@if (Model.Count == 0) { <p>Няма достъпни гласувания.</p> }
+@if (Model.Count == 0) { <p>Няма гласувания.</p> }

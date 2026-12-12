@@ -1,0 +1,20 @@
+@model IssueDetailsViewModel
+@{ var i = Model.Issue; ViewData["Title"] = i.Title; }
+<h1>@i.Title</h1>
+<p><span class="badge @(i.Status == 3 ? "ok" : i.Status == 2 ? "warn" : "")">@i.StatusText</span>
+   · @i.Building, ап. @i.Apartment · подаден от @i.SubmittedBy на @LocalTime.Format(i.CreatedAt)</p>
+<section><p class="pre">@Model.Description</p></section>
+@if (Model.CanManage && Model.NextStatuses.Count > 0)
+{
+    <section>
+        <h2>Промяна на статуса</h2>
+        <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+        <div class="row-actions">
+        @foreach (var s in Model.NextStatuses)
+        {
+            <form asp-action="ChangeStatus" method="post"><input type="hidden" name="id" value="@i.Id" /><input type="hidden" name="status" value="@s.Id" /><button type="submit">@s.Text</button></form>
+        }
+        </div>
+    </section>
+}
+<p><a asp-action="Index">← Към сигналите</a></p>

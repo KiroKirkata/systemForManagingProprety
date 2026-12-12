@@ -1,0 +1,44 @@
+@model CashReportViewModel?
+@{
+    ViewData["Title"] = "Отчет на касата";
+    string[] months = ["Януари", "Февруари", "Март", "Април", "Май", "Юни", "Юли", "Август", "Септември", "Октомври", "Ноември", "Декември"];
+}
+<h1>Отчет на касата</h1>
+@if (Model is null)
+{
+    <p>Нямате сгради за управление.</p>
+}
+else
+{
+<form method="get" class="form-inline">
+    <label>Сграда <select name="buildingId" asp-items="@(new SelectList(Model.Buildings, "Id", "Text", Model.BuildingId))"></select></label>
+    <label>Година <input type="number" name="year" value="@Model.Year" min="2000" max="2100" /></label>
+    <button type="submit">Покажи</button>
+</form>
+
+<h2>Наличност по фондове</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Фонд</th><th class="num">Приходи</th><th class="num">Разходи</th><th class="num">Наличност</th></tr></thead>
+<tbody>@foreach (var f in Model.Funds) {
+<tr><td>@f.Fund</td><td class="num">@f.Income.ToString("F2")</td><td class="num">@f.Expenses.ToString("F2")</td><td class="num">@f.Balance.ToString("F2") @Model.Currency</td></tr>
+}
+<tr><td>Неразпределен кредит (надплащания)</td><td class="num">@Model.UnallocatedCredit.ToString("F2")</td><td></td><td class="num">@Model.UnallocatedCredit.ToString("F2") @Model.Currency</td></tr>
+</tbody></table></div>
+
+<h2>Месечен отчет за @Model.Year</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Месец</th><th class="num">Постъпления</th><th class="num">Разходи</th><th class="num">Разлика</th></tr></thead>
+<tbody>@foreach (var m in Model.Months) {
+<tr><td>@months[m.Month - 1]</td><td class="num">@m.Income.ToString("F2")</td><td class="num">@m.Expenses.ToString("F2")</td><td class="num">@((m.Income - m.Expenses).ToString("F2"))</td></tr>
+}
+<tr class="total"><td>Общо за годината</td><td class="num">@Model.Months.Sum(m => m.Income).ToString("F2")</td><td class="num">@Model.Months.Sum(m => m.Expenses).ToString("F2")</td><td class="num">@Model.Months.Sum(m => m.Income - m.Expenses).ToString("F2")</td></tr>
+</tbody></table></div>
+
+<h2>Задължения по апартаменти</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Ап.</th><th class="num">Начислено</th><th class="num">Платено</th><th class="num">Салдо</th><th class="num">Просрочено</th></tr></thead>
+<tbody>@foreach (var a in Model.Apartments) {
+<tr><td><a asp-controller="Apartments" asp-action="Details" asp-route-id="@a.Id">@a.Number</a></td><td class="num">@a.Charged.ToString("F2")</td><td class="num">@a.Paid.ToString("F2")</td>
+<td class="num @(a.Balance > 0 ? "debt" : "credit")">@a.Balance.ToString("F2")</td><td class="num">@a.Overdue.ToString("F2")</td></tr>
+}</tbody></table></div>
+}

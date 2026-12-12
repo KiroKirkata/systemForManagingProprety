@@ -1,0 +1,23 @@
+@model VotingInputModel
+@{ ViewData["Title"] = "Ново гласуване"; }
+<h1>Ново гласуване</h1>
+<form asp-action="Create" method="post" class="form">
+    <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+    <div class="form-group"><label asp-for="BuildingId"></label>
+        <select asp-for="BuildingId" asp-items="ViewBag.Buildings" required><option value="">— изберете —</option></select>
+        <span asp-validation-for="BuildingId" class="text-danger"></span></div>
+    <div class="form-group"><label asp-for="Title"></label><input asp-for="Title" required maxlength="200" /><span asp-validation-for="Title" class="text-danger"></span></div>
+    <div class="form-group"><label asp-for="RuleDescription"></label><textarea asp-for="RuleDescription" rows="4" required maxlength="1000"></textarea><span asp-validation-for="RuleDescription" class="text-danger"></span></div>
+    <div class="form-row">
+        <div class="form-group"><label asp-for="OpensAt"></label><input asp-for="OpensAt" type="datetime-local" asp-format="{0:yyyy-MM-ddTHH:mm}" required /><span asp-validation-for="OpensAt" class="text-danger"></span></div>
+        <div class="form-group"><label asp-for="ClosesAt"></label><input asp-for="ClosesAt" type="datetime-local" asp-format="{0:yyyy-MM-ddTHH:mm}" required /><span asp-validation-for="ClosesAt" class="text-danger"></span></div>
+    </div>
+    <div class="form-row">
+        <div class="form-group"><label asp-for="QuorumPercent"></label><input asp-for="QuorumPercent" type="number" step="0.01" min="0" max="100" required /><span asp-validation-for="QuorumPercent" class="text-danger"></span></div>
+        <div class="form-group"><label asp-for="MajorityPercent"></label><input asp-for="MajorityPercent" type="number" step="0.01" min="0" max="99.99" required /><span asp-validation-for="MajorityPercent" class="text-danger"></span></div>
+    </div>
+    <div class="form-group"><label asp-for="WeightMethod"></label>
+        <select asp-for="WeightMethod"><option value="1">По идеални части</option><option value="2">Равен глас на апартамент</option></select></div>
+    <p class="hint">По ЗУЕС решенията на общото събрание обикновено изискват кворум от 67% идеални части и мнозинство над 50% от представените.</p>
+    <button type="submit">Създай</button>
+</form>

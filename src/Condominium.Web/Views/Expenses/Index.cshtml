@@ -1,0 +1,12 @@
+@model IReadOnlyList<ExpenseRow>
+@{ ViewData["Title"] = "Разходи"; }
+<div class="page-head">
+    <h1>Разходи</h1>
+    <a class="button" asp-action="Create">Нов разход</a>
+</div>
+<div class="table-wrap"><table>
+<thead><tr><th>Дата</th><th>Сграда</th><th>Фонд</th><th>Категория</th><th>Описание</th><th class="num">Сума</th></tr></thead>
+<tbody>@foreach (var e in Model) {
+<tr><td>@e.Date.ToString("dd.MM.yyyy")</td><td>@e.Building</td><td>@e.Fund</td><td>@e.Category</td><td>@e.Description</td><td class="num">@e.Amount.ToString("F2") @e.Currency</td></tr>
+}</tbody></table></div>
+@if (Model.Count == 0) { <p>Няма въведени разходи.</p> }

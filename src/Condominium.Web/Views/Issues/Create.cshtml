@@ -1,0 +1,12 @@
+@model IssueInputModel
+@{ ViewData["Title"] = "Нов сигнал"; }
+<h1>Нов сигнал</h1>
+<form asp-action="Create" method="post" class="form">
+    <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+    <div class="form-group"><label asp-for="ApartmentId"></label>
+        <select asp-for="ApartmentId" asp-items="ViewBag.Apartments" required><option value="">— изберете —</option></select>
+        <span asp-validation-for="ApartmentId" class="text-danger"></span></div>
+    <div class="form-group"><label asp-for="Title"></label><input asp-for="Title" required minlength="3" maxlength="150" /><span asp-validation-for="Title" class="text-danger"></span></div>
+    <div class="form-group"><label asp-for="Description"></label><textarea asp-for="Description" rows="6" required minlength="10" maxlength="2000"></textarea><span asp-validation-for="Description" class="text-danger"></span></div>
+    <button type="submit">Подай сигнала</button>
+</form>

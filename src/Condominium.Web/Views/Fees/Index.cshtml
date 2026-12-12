@@ -1,10 +1,11 @@
-@model IReadOnlyList<FeeViewModel>
-@{ ViewData["Title"] = "Задължения"; }
-<h1>Месечни начисления</h1>
-<p>Примерни начислени суми. Плащанията се показват отделно; това не е справка за остатъчното задължение.</p>
-<div class="table-wrap"><table>
-<thead><tr><th>Сграда</th><th>Апартамент</th><th>Период</th><th>Падеж</th><th>Начислена сума</th></tr></thead>
-<tbody>@foreach (var row in Model) {
-<tr><td>@row.Building</td><td>@row.Apartment</td><td>@row.Period.ToString("MM.yyyy")</td><td>@row.DueDate.ToString("dd.MM.yyyy")</td><td>@row.Amount.ToString("F2") @row.Currency</td></tr>
-}</tbody></table></div>
-@if (Model.Count == 0) { <p>Няма достъпни начисления.</p> }
+@model IReadOnlyList<FeeRow>
+@{ ViewData["Title"] = "Задължения"; var unpaid = (bool)ViewBag.OnlyUnpaid; }
+<div class="page-head">
+    <h1>Задължения</h1>
+    <div class="actions">
+        @if (unpaid) { <a class="button secondary" asp-action="Index">Всички</a> } else { <a class="button secondary" asp-action="Index" asp-route-unpaid="true">Само неплатени</a> }
+        @if (User.IsInRole("Manager") || User.IsInRole("Administrator")) { <a class="button" asp-action="Generate">Начисли месечни такси</a> }
+    </div>
+</div>
+<partial name="_FeeTable" model="Model" />
+<p class="hint">Плащанията се разпределят автоматично към най-старото неплатено задължение.</p>

@@ -1,0 +1,19 @@
+@model IReadOnlyList<NotificationRow>
+@{ ViewData["Title"] = "Известия"; }
+<div class="page-head">
+    <h1>Известия</h1>
+    <form asp-action="MarkAll" method="post"><button type="submit" class="secondary">Маркирай всички като прочетени</button></form>
+</div>
+<ul class="notifications">
+@foreach (var n in Model)
+{
+    <li class="@(n.IsRead ? "" : "unread")">
+        <form asp-action="Open" method="post">
+            <input type="hidden" name="id" value="@n.Id" />
+            <button type="submit" class="link">@n.Message</button>
+        </form>
+        <small>@LocalTime.Format(n.CreatedAt)</small>
+    </li>
+}
+</ul>
+@if (Model.Count == 0) { <p>Нямате известия.</p> }

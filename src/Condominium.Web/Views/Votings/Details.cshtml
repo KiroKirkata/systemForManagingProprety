@@ -1,0 +1,46 @@
+@model VotingDetailsViewModel
+@{ var v = Model.Voting; var r = Model.Result; ViewData["Title"] = v.Title; }
+<h1>@v.Title</h1>
+<p>@v.Building · <span class="badge @(v.State == "Отворено" ? "ok" : "")">@v.State</span> · от @LocalTime.Format(v.OpensAt) до @LocalTime.Format(v.ClosesAt)</p>
+<section>
+    <p class="pre">@Model.RuleDescription</p>
+    <p>Тежест: <strong>@Model.WeightMethodText</strong> · Кворум: <strong>@Model.QuorumPercent.ToString("0.##")%</strong> от сградата ·
+       Мнозинство: <strong>повече от @Model.MajorityPercent.ToString("0.##")%</strong> от представените</p>
+</section>
+
+<h2>@(v.IsClosed ? "Резултат" : "Текущо състояние")</h2>
+@if (v.IsClosed && Model.ResultSummary is not null) { <p class="alert @(r.Accepted ? "success" : "")">@Model.ResultSummary</p> }
+<div class="table-wrap"><table>
+<thead><tr><th>За</th><th>Против</th><th>Въздържал се</th><th>Участие</th><th>Гласували апартаменти</th><th>Кворум</th></tr></thead>
+<tbody><tr><td>@r.ForWeight.ToString("F2")%</td><td>@r.AgainstWeight.ToString("F2")%</td><td>@r.AbstainWeight.ToString("F2")%</td>
+<td>@r.Participation.ToString("F2")%</td><td>@r.ApartmentsVoted от @r.ApartmentsTotal</td><td>@(r.QuorumReached ? "Да" : "Не")</td></tr></tbody></table></div>
+
+@if (Model.MyApartments.Count > 0)
+{
+    <h2>Моят глас</h2>
+    @foreach (var a in Model.MyApartments)
+    {
+        <section>
+            <p><strong>Ап. @a.Number</strong> · тежест @a.WeightPercent.ToString("0.####")%</p>
+            @if (a.ChoiceText is not null)
+            {
+                <p>Гласувахте: <strong>@a.ChoiceText</strong></p>
+            }
+            else if (Model.IsOpenForVoting)
+            {
+                <form asp-action="Cast" method="post" class="row-actions">
+                    <input type="hidden" name="VotingId" value="@v.Id" /><input type="hidden" name="ApartmentId" value="@a.ApartmentId" />
+                    <button type="submit" name="Choice" value="1">За</button>
+                    <button type="submit" name="Choice" value="2" class="danger">Против</button>
+                    <button type="submit" name="Choice" value="3" class="secondary">Въздържал се</button>
+                </form>
+            }
+            else { <p>Не е гласувано.</p> }
+        </section>
+    }
+}
+else if (!v.IsClosed)
+{
+    <p class="hint">Гласуват само одобрени собственици на апартаменти в сградата — по един глас на апартамент.</p>
+}
+<p><a asp-action="Index">← Към гласуванията</a></p>

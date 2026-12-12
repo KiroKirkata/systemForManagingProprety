@@ -1,0 +1,14 @@
+@model IReadOnlyList<PendingLinkRow>
+@{ ViewData["Title"] = "Заявки за връзка"; }
+<h1>Заявки за връзка с апартамент</h1>
+<div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+<div class="table-wrap"><table>
+<thead><tr><th>Сграда</th><th>Ап.</th><th>Потребител</th><th>Имейл</th><th>Качество</th><th></th></tr></thead>
+<tbody>@foreach (var r in Model) {
+<tr><td>@r.Building</td><td>@r.Apartment</td><td>@r.UserName</td><td>@r.Email</td><td>@r.Kind</td>
+<td class="row-actions">
+    <form asp-action="Decide" method="post"><input type="hidden" name="apartmentId" value="@r.ApartmentId" /><input type="hidden" name="userId" value="@r.UserId" /><input type="hidden" name="approve" value="true" /><button type="submit">Одобри</button></form>
+    <form asp-action="Decide" method="post"><input type="hidden" name="apartmentId" value="@r.ApartmentId" /><input type="hidden" name="userId" value="@r.UserId" /><input type="hidden" name="approve" value="false" /><button type="submit" class="danger">Откажи</button></form>
+</td></tr>
+}</tbody></table></div>
+@if (Model.Count == 0) { <p>Няма чакащи заявки.</p> }

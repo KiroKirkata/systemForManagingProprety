@@ -1,0 +1,26 @@
+@model ApartmentDetailsViewModel
+@{ var a = Model.Summary; ViewData["Title"] = $"Ап. {a.Number}"; }
+<div class="page-head">
+    <h1>@a.Building — ап. @a.Number</h1>
+    @if (Model.CanManage) { <a class="button" asp-controller="Payments" asp-action="Create" asp-route-apartmentId="@a.Id">Отчети плащане</a> }
+</div>
+<div class="cards">
+    <div class="card"><span>Начислено</span><strong>@a.Charged.ToString("F2")</strong></div>
+    <div class="card"><span>Платено</span><strong>@a.Paid.ToString("F2")</strong></div>
+    <div class="card"><span>Салдо</span><strong class="@(a.Balance > 0 ? "debt" : "credit")">@a.Balance.ToString("F2") @a.Currency</strong><small>@(a.Balance < 0 ? "кредит" : "")</small></div>
+    <div class="card"><span>Просрочено</span><strong>@a.Overdue.ToString("F2")</strong></div>
+</div>
+<p>Етаж @a.Floor · @a.ResidentCount живущи · идеални части @a.IdealSharePercent.ToString("0.###")%</p>
+
+<h2>Задължения</h2>
+<partial name="~/Views/Fees/_FeeTable.cshtml" model="Model.Fees" />
+
+<h2>Плащания</h2>
+<partial name="~/Views/Payments/_PaymentTable.cshtml" model="Model.Payments" />
+
+<h2>Живущи</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Име</th><th>Имейл</th><th>Качество</th><th>Статус</th></tr></thead>
+<tbody>@foreach (var r in Model.Residents) {
+<tr><td>@r.Name</td><td>@r.Email</td><td>@r.Kind</td><td>@(r.IsApproved ? "Одобрен" : "Чака одобрение")</td></tr>
+}</tbody></table></div>
