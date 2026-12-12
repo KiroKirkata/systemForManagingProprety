@@ -1,0 +1,21 @@
+@model UserEditModel
+@{ ViewData["Title"] = "Права на потребител"; }
+<partial name="_AdminNav" />
+<h1>@Model.DisplayName</h1>
+<p>@Model.Email</p>
+<form asp-action="Edit" method="post" class="form">
+    <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+    <input type="hidden" asp-for="Id" />
+    <fieldset><legend>Роли</legend>
+        <label><input asp-for="IsResident" /> Живущ</label>
+        <label><input asp-for="IsManager" /> Домоуправител</label>
+        <label><input asp-for="IsAdministrator" /> Администратор</label>
+    </fieldset>
+    <fieldset><legend>Управлявани сгради (за домоуправител)</legend>
+        @foreach (var b in Model.Buildings)
+        {
+            <label><input type="checkbox" name="ManagedBuildingIds" value="@b.Id" checked="@Model.ManagedBuildingIds.Contains(b.Id)" /> @b.Text</label>
+        }
+    </fieldset>
+    <button type="submit">Запиши</button>
+</form>

@@ -1,0 +1,9 @@
+@model IReadOnlyList<UserRow>
+@{ ViewData["Title"] = "Потребители"; }
+<partial name="_AdminNav" />
+<h1>Потребители и права</h1>
+<div class="table-wrap"><table>
+<thead><tr><th>Име</th><th>Имейл</th><th>Роли</th><th>Управлява</th><th></th></tr></thead>
+<tbody>@foreach (var u in Model) {
+<tr><td>@u.DisplayName</td><td>@u.Email</td><td>@string.Join(", ", u.Roles)</td><td>@u.ManagedBuildings</td><td><a asp-action="Edit" asp-route-id="@u.Id">Права</a></td></tr>
+}</tbody></table></div>

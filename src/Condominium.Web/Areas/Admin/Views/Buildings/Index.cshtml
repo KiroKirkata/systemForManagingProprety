@@ -1,0 +1,10 @@
+@model IReadOnlyList<BuildingRow>
+@{ ViewData["Title"] = "Сгради"; }
+<partial name="_AdminNav" />
+<div class="page-head"><h1>Сгради</h1><a class="button" asp-action="Edit">Нова сграда</a></div>
+<div class="table-wrap"><table>
+<thead><tr><th>Име</th><th>Адрес</th><th>Валута</th><th>Апартаменти</th><th>Фондове</th><th>Домоуправители</th></tr></thead>
+<tbody>@foreach (var b in Model) {
+<tr><td><a asp-action="Details" asp-route-id="@b.Id">@b.Name</a></td><td>@b.Address</td><td>@b.Currency</td><td>@b.ApartmentCount</td><td>@b.FundCount</td><td>@b.Managers</td></tr>
+}</tbody></table></div>
+@if (Model.Count == 0) { <p>Няма сгради.</p> }
