@@ -2,16 +2,23 @@
 
 Дипломен проект на Кирил Димитров Ламбовски, 12В клас.
 
-- [Документация (Word)](docs/Dokumentatsiya.docx) — увод, концепция, проучване на сходни системи, архитектура, база данни, сигурност и стартиране.
-- Скелет на решението: `Condominium.sln`, със слоеве Web, Services, Data и Models.
-- База данни: MS SQL Server, EF Core Code First, начална миграция и примерни данни.
-- Всяка същност, изброен тип и модел за изглед е в отделен файл (`Condominium.Data/Entities`, `Condominium.Data/Enums`, `Condominium.Models`).
+- **GitHub:** https://github.com/KiroKirkata/systemForManagingProprety (клон `main`)
+- **Документация:** [docs/Dokumentatsiya.docx](docs/Dokumentatsiya.docx) — https://github.com/KiroKirkata/systemForManagingProprety/blob/main/docs/Dokumentatsiya.docx
+- **Отчет за етап 2:** [docs/Etap2.md](docs/Etap2.md) — реализирани функционалности и оставащи задачи
 
-Хранилището е [публично](https://github.com/KiroKirkata/systemForManagingProprety) и достъпно за консултанта и рецензента. Основният клон е `main`.
+## Състояние — етап 2 (до 18.12.2026)
+
+Работи основната версия: потребителската и сървърната част са свързани, операциите с базата данни работят и основният работен процес може да се покаже — начисляване на такси → частично плащане → салдо/кредит → сигнал → гласуване → отчет. Написана е Глава 2 „Проектиране и технологии“ на документацията.
+
+## Технологии
+
+C# / .NET 8, ASP.NET Core MVC + Razor, ASP.NET Core Identity, Entity Framework Core 8 (Code First), MS SQL Server, HTML5/CSS3/JavaScript.
+
+Решението `Condominium.sln` има четири проекта: `Condominium.Web` (контролери, изгледи, Admin area), `Condominium.Services` (бизнес логика, шаблони Strategy и Observer), `Condominium.Data` (същности, DbContext, миграции, примерни данни) и `Condominium.Models` (модели за изгледите с валидации на български).
 
 ## Стартиране
 
-Необходими са .NET 8 и MS SQL Server. От корена на проекта изпълнете:
+Необходими са .NET 8 SDK и MS SQL Server (или LocalDB). От корена на проекта изпълнете:
 
 ```powershell
 dotnet tool restore
@@ -27,4 +34,21 @@ dotnet run --project src/Condominium.Web
 
 Адрес: **https://localhost:7186**. При нужда доверете локалния сертификат с `dotnet dev-certs https --trust`.
 
-Демо профили: `resident@demo.invalid`, `manager@demo.invalid` и `admin@demo.invalid`. Паролата е зададената чрез `Seed:Password` при първото им създаване. Прегледите показват примерните данни според ролята на потребителя. Връзката към базата и паролата се пазят в User Secrets.
+`--initialize-db` прилага миграциите (включително новата `Stage2Workflows`, ако базата е от етап 1) и създава примерните данни само в среда Development.
+
+| Демо профил | Роля |
+|---|---|
+| `resident@demo.invalid` | Живущ — собственик на ап. 1 |
+| `resident2@demo.invalid` | Живущ — собственик на ап. 2 |
+| `manager@demo.invalid` | Домоуправител |
+| `admin@demo.invalid` | Администратор |
+
+Паролата е зададената чрез `Seed:Password`. Връзката към базата и паролата се пазят в User Secrets, а не в хранилището.
+
+## Демонстрация на основния процес
+
+1. Вход като `manager@demo.invalid` → **Задължения → Начисляване** за следващия месец (повторното начисляване за същия месец се отказва).
+2. **Плащания → Отчитане** на частична сума за ап. 1 — вижте разпределението по най-старите задължения и новото салдо; при надплащане остава кредит.
+3. Вход като `resident@demo.invalid` → табло, задължения, **Сигнали → Нов сигнал**; домоуправителят сменя статуса, живущият получава известие.
+4. **Гласувания** — живущите собственици гласуват по веднъж за апартамент; резултатът се изчислява по идеални части, кворум и мнозинство и се записва след срока.
+5. **Отчети** — наличност по фондове и месечен отчет; `admin@demo.invalid` управлява сгради, апартаменти, фондове, тарифи и потребители.
