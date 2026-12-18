@@ -3,7 +3,8 @@
 Дипломен проект на Кирил Димитров Ламбовски, 12В клас.
 
 - **GitHub:** https://github.com/KiroKirkata/systemForManagingProprety (клон `main`)
-- **Документация:** [docs/Dokumentatsiya.docx](docs/Dokumentatsiya.docx) — https://github.com/KiroKirkata/systemForManagingProprety/blob/main/docs/Dokumentatsiya.docx
+- **Документация (Google Документи):** [Текуща версия](https://docs.google.com/document/d/15V9qpe5NG8CSYaIhLA3jGqQ7JKvssXQVxrQjacnxiys/edit?usp=sharing)
+- **Документация (DOCX):** [docs/Dokumentatsiya.docx](docs/Dokumentatsiya.docx) — https://github.com/KiroKirkata/systemForManagingProprety/blob/main/docs/Dokumentatsiya.docx
 - **Отчет за етап 2:** [docs/Etap2.md](docs/Etap2.md) — реализирани функционалности и оставащи задачи
 
 ## Състояние — етап 2 (до 18.12.2026)
